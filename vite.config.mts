@@ -22,7 +22,13 @@ export default defineConfig(({ mode }) => ({
   base: './', // relative asset paths so loadFile() works in the packaged app
   plugins: [react(), cspPlugin(mode === 'web')],
   server: { port: 5173, strictPort: true },
-  build: { outDir: mode === 'web' ? '../../dist/web' : '../../dist/renderer', emptyOutDir: true },
+  build: {
+    outDir: mode === 'web' ? '../../dist/web' : '../../dist/renderer',
+    emptyOutDir: true,
+    // The web build also has to work on older phone browsers, so newer
+    // syntax is converted down (APIs are covered by polyfills.ts).
+    target: mode === 'web' ? ['chrome87', 'edge88', 'firefox78', 'safari14'] : 'baseline-widely-available',
+  },
   test: {
     root: '.',
     globals: true,

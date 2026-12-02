@@ -1,24 +1,32 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { createLazyP2P } from './lazy-p2p';
 import './styles.css';
 
-async function start() {
-  // In Electron the preload provides window.p2p (Hyperswarm). In a normal
-  // browser there's no preload, so load the WebRTC transport instead.
-  if (!window.p2p) {
+// In Electron the preload provides window.p2p (Hyperswarm). In a normal
+// browser there's no preload, so use the WebRTC transport, loaded in the
+// background (with polyfills for older browsers) while the UI renders.
+if (!window.p2p) {
+  document.documentElement.dataset.transport = 'webrtc';
+  window.p2p = createLazyP2P(async () => {
+    await import('./polyfills');
     const [{ joinRoom }, { createWebP2P }] = await Promise.all([import('trystero'), import('./web-p2p')]);
-    window.p2p = createWebP2P(joinRoom as never);
-    document.documentElement.dataset.transport = 'webrtc';
-  } else {
-    document.documentElement.dataset.transport = 'hyperswarm';
-  }
+    return createWebP2P(joinRoom as never);
+  });
+} else {
+  document.documentElement.dataset.transport = 'hyperswarm';
+}
 
-  createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root')!;
+try {
+  createRoot(root).render(
     <StrictMode>
       <App />
     </StrictMode>
   );
+} catch (err) {
+  root.innerHTML =
+    '<p style="padding:24px;color:#e6e8ee;font-family:sans-serif">Sorry, this browser could not start P2P Chat. Please update it and reload.</p>';
+  console.error(err);
 }
-
-start();

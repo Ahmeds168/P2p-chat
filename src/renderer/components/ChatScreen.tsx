@@ -59,7 +59,10 @@ export default function ChatScreen() {
         <div className="room">
           <span className="label">Room</span>
           <strong title={room}>#{room}</strong>
-          <span className={`status status-${status}`}>{status === 'joined' ? 'Online' : 'Connecting…'}</span>
+          <span className={`status status-${status}`}>
+            {status === 'joined' ? 'Online' : 'Connecting…'}
+            <span className="peer-count"> · {peerList.length} {peerList.length === 1 ? 'peer' : 'peers'}</span>
+          </span>
         </div>
 
         <div className="peers">
