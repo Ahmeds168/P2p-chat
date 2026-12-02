@@ -2,29 +2,31 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig, Plugin } from 'vite';
 
-// Strict Content-Security-Policy for the packaged app. Added only at build
-// time, because the dev server needs an inline script for hot reload.
-const CSP =
-  "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'";
+// Strict Content-Security-Policy, added only at build time because the dev
+// server needs an inline script for hot reload. The web build (`--mode web`)
+// also allows secure WebSockets, which WebRTC signalling uses.
+const csp = (web: boolean) =>
+  "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; " +
+  `connect-src 'self'${web ? ' wss:' : ''}`;
 
-const cspPlugin = (): Plugin => ({
+const cspPlugin = (web: boolean): Plugin => ({
   name: 'inject-csp',
   apply: 'build',
   transformIndexHtml: () => [
-    { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' },
+    { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: csp(web) }, injectTo: 'head-prepend' },
   ],
 });
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   root: 'src/renderer',
   base: './', // relative asset paths so loadFile() works in the packaged app
-  plugins: [react(), cspPlugin()],
+  plugins: [react(), cspPlugin(mode === 'web')],
   server: { port: 5173, strictPort: true },
-  build: { outDir: '../../dist/renderer', emptyOutDir: true },
+  build: { outDir: mode === 'web' ? '../../dist/web' : '../../dist/renderer', emptyOutDir: true },
   test: {
     root: '.',
     globals: true,
     include: ['src/**/*.test.ts'],
     environment: 'node',
   },
-});
+}));

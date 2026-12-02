@@ -12,7 +12,7 @@ import { randomUUID } from 'crypto';
 import Hyperswarm, { NoiseSecretStream, SwarmOptions } from 'hyperswarm';
 import hcrypto from 'hypercore-crypto';
 import { ChatEvent, ChatMessage, NodeStatus, Peer } from '../shared/types';
-import { encode, LineDecoder, MAX_NICK_LENGTH, MAX_TEXT_LENGTH } from './protocol';
+import { encode, LineDecoder, MAX_NICK_LENGTH, MAX_TEXT_LENGTH } from '../shared/protocol';
 
 export function topicForRoom(room: string): Buffer {
   return hcrypto.data(Buffer.from('p2p-chat/v1:' + room.trim().toLowerCase()));

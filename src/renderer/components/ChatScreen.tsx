@@ -13,6 +13,8 @@ export default function ChatScreen() {
   const { addOwnMessage, setError, reset } = useChat.getState();
 
   const [draft, setDraft] = useState('');
+  const [copied, setCopied] = useState(false);
+  const isWeb = document.documentElement.dataset.transport === 'webrtc';
   const bottomRef = useRef<HTMLDivElement>(null);
   const peerList = Object.values(peers);
 
@@ -36,6 +38,14 @@ export default function ChatScreen() {
       e.preventDefault();
       send();
     }
+  }
+
+  async function copyInvite() {
+    const url = new URL(window.location.href);
+    url.search = new URLSearchParams({ room }).toString();
+    await navigator.clipboard.writeText(url.toString());
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   }
 
   async function leave() {
@@ -63,11 +73,16 @@ export default function ChatScreen() {
             ))}
           </ul>
           {peerList.length === 0 && (
-            <p className="muted small">Waiting for peers… open the app on another device and join “{room}”.</p>
+            <p className="muted small">Waiting for peers… open the app on another device and join “{room}”{isWeb ? ', or send them an invite link' : ''}.</p>
           )}
         </div>
 
-        <button className="secondary" onClick={leave}>Leave room</button>
+        <div className="actions">
+          {isWeb && (
+            <button className="secondary" onClick={copyInvite}>{copied ? 'Link copied ✓' : 'Copy invite link'}</button>
+          )}
+          <button className="secondary" onClick={leave}>Leave room</button>
+        </div>
       </aside>
 
       <section className="conversation">

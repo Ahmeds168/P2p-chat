@@ -8,7 +8,9 @@ export default function JoinScreen() {
   const { setIdentity, setError } = useChat.getState();
 
   const [nick, setNick] = useState(savedNick);
-  const [room, setRoom] = useState('');
+  // Invite links (web version) carry the room as ?room=...
+  const [room, setRoom] = useState(() => new URLSearchParams(window.location.search).get('room') ?? '');
+  const isWeb = document.documentElement.dataset.transport === 'webrtc';
   const busy = status === 'joining';
 
   async function onSubmit(e: FormEvent) {
@@ -48,6 +50,10 @@ export default function JoinScreen() {
           {busy ? 'Joining…' : 'Join room'}
         </button>
         <p className="hint">Tip: use a long, unguessable room name — anyone who knows it can join.</p>
+        <p className="hint">
+          {isWeb ? 'Browser version: peers connect over WebRTC.' : 'Desktop version: peers connect over Hyperswarm.'}{' '}
+          <a href="https://github.com/Ahmeds168/P2p-chat" target="_blank" rel="noreferrer">Source on GitHub</a>
+        </p>
       </form>
     </main>
   );

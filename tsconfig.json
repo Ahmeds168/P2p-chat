@@ -11,5 +11,5 @@
     "esModuleInterop": true,
     "types": ["node", "vitest/globals"]
   },
-  "include": ["src/renderer/**/*", "src/shared/**/*", "src/main/**/*.test.ts", "src/types/**/*.d.ts", "vite.config.mts"]
+  "include": ["src/renderer/**/*", "src/shared/**/*", "src/**/*.test.ts", "src/types/**/*.d.ts", "vite.config.mts"]
 }
