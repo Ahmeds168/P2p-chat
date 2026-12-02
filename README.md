@@ -6,7 +6,7 @@ It ships in two versions that share the same React UI, Zustand store and message
 
 | | Desktop | Web |
 |---|---|---|
-| Runs as | Electron app | Static site on Vercel — **[try it live](https://p2p-chat-ahmeds168.vercel.app)** |
+| Runs as | Electron app | Static site on Vercel — **[try it live](https://ahmed-p2p-chat.vercel.app)** |
 | Peer discovery | HyperDHT (Hyperswarm) | Public Nostr relays (signalling only) |
 | Connection | Noise-encrypted stream with NAT hole-punching | WebRTC data channel (DTLS-encrypted) |
 
