@@ -1,0 +1,32 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [android-app]
+    paths: ['android-app/**', '.github/workflows/android-apk.yml']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-app
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - run: npm ci
+      - run: npx cap sync android
+      - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug --no-daemon
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk P2P-Chat.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: P2P-Chat-apk
+          path: android-app/P2P-Chat.apk

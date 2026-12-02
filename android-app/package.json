@@ -1,0 +1,11 @@
+{
+  "name": "com-ahmedalishah-p2pchat",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": { "sync": "cap sync android" },
+  "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/core": "8.6.3"
+  },
+  "devDependencies": { "@capacitor/cli": "8.6.3" }
+}

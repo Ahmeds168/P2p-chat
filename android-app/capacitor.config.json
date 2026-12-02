@@ -1,0 +1,11 @@
+{
+  "appId": "com.ahmedalishah.p2pchat",
+  "appName": "P2P Chat",
+  "webDir": "www",
+  "server": {
+    "url": "https://ahmed-p2p-chat.vercel.app",
+    "allowNavigation": ["ahmed-p2p-chat.vercel.app"],
+    "androidScheme": "https"
+  },
+  "android": { "backgroundColor": "#0f1117" }
+}
