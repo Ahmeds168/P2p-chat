@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import ErrorBoundary from './components/ErrorBoundary';
 import { createLazyP2P } from './lazy-p2p';
 import './styles.css';
 
@@ -22,7 +23,9 @@ const root = document.getElementById('root')!;
 try {
   createRoot(root).render(
     <StrictMode>
-      <App />
+      <ErrorBoundary>
+        <App />
+      </ErrorBoundary>
     </StrictMode>
   );
 } catch (err) {

@@ -15,10 +15,15 @@ export default function ChatScreen() {
   const [draft, setDraft] = useState('');
   const [copied, setCopied] = useState(false);
   const isWeb = document.documentElement.dataset.transport === 'webrtc';
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const feedRef = useRef<HTMLDivElement>(null);
   const peerList = Object.values(peers);
 
-  useEffect(() => bottomRef.current?.scrollIntoView({ behavior: 'smooth' }), [feed.length]);
+  // Scroll only the message list. (scrollIntoView would also scroll the whole
+  // page on phones while the keyboard is open, leaving a blank screen behind.)
+  useEffect(() => {
+    const el = feedRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [feed.length]);
 
   async function send(e?: FormEvent) {
     e?.preventDefault();
@@ -89,7 +94,7 @@ export default function ChatScreen() {
       </aside>
 
       <section className="conversation">
-        <div className="feed" aria-live="polite">
+        <div className="feed" ref={feedRef} aria-live="polite">
           {feed.length === 0 && <p className="empty muted">No messages yet. Say salam 👋</p>}
           {feed.map((item) =>
             item.kind === 'system' ? (
@@ -104,7 +109,6 @@ export default function ChatScreen() {
               </div>
             )
           )}
-          <div ref={bottomRef} />
         </div>
 
         {error && <p className="error inline" role="alert">{error}</p>}
