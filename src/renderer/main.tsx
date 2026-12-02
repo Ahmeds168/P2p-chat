@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import ErrorBoundary from './components/ErrorBoundary';
 import { createLazyP2P } from './lazy-p2p';
+import { startVisitAlerts } from './visit-alert';
 import './styles.css';
 
 // In Electron the preload provides window.p2p (Hyperswarm). In a normal
@@ -15,6 +16,7 @@ if (!window.p2p) {
     const [{ joinRoom }, { createWebP2P }] = await Promise.all([import('trystero'), import('./web-p2p')]);
     return createWebP2P(joinRoom as never);
   });
+  startVisitAlerts();
 } else {
   document.documentElement.dataset.transport = 'hyperswarm';
 }
