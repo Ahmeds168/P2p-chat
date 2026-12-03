@@ -17,6 +17,7 @@
     "build:web": "vite build --mode web"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "b4a": "^1.9.0",
     "hypercore-crypto": "^3.7.0",
     "hyperswarm": "^4.17.2",
