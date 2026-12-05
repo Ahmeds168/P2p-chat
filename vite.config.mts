@@ -4,9 +4,10 @@ import { defineConfig, Plugin } from 'vite';
 
 // Strict Content-Security-Policy, added only at build time because the dev
 // server needs an inline script for hot reload. The web build (`--mode web`)
-// also allows secure WebSockets, which WebRTC signalling uses.
+// also allows secure WebSockets, which WebRTC signalling uses. media-src
+// blob: lets voice notes play from memory.
 const csp = (web: boolean) =>
-  "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; " +
+  "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; " +
   `connect-src 'self'${web ? ' wss:' : ''}`;
 
 const cspPlugin = (web: boolean): Plugin => ({

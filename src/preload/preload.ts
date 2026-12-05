@@ -8,6 +8,7 @@ const api: P2PApi = {
   join: (room, nick) => ipcRenderer.invoke('p2p:join', room, nick),
   leave: () => ipcRenderer.invoke('p2p:leave'),
   send: (text) => ipcRenderer.invoke('p2p:send', text),
+  sendVoice: (clip) => ipcRenderer.invoke('p2p:sendVoice', clip),
   onEvent: (handler) => {
     const listener = (_e: IpcRendererEvent, event: ChatEvent) => handler(event);
     ipcRenderer.on('p2p:event', listener);

@@ -63,6 +63,16 @@ describe('ChatNode over Hyperswarm', () => {
     const reply = await waitFor(aliceEvents, (e): e is Extract<ChatEvent, { type: 'message' }> => e.type === 'message');
     expect(reply.message.text).toBe('hi Alice');
 
+    // A ~60 KB voice note is split into parts and put back together on the other side.
+    const audio = Buffer.alloc(60_000, 7).toString('base64');
+    const note = alice.sendVoice({ mime: 'audio/webm;codecs=opus', durationMs: 4200, data: audio });
+    const gotVoice = await waitFor(
+      bobEvents,
+      (e): e is Extract<ChatEvent, { type: 'message' }> => e.type === 'message' && !!e.message.voice
+    );
+    expect(gotVoice.message).toMatchObject({ id: note.id, nick: 'Alice', text: '' });
+    expect(gotVoice.message.voice).toEqual({ mime: 'audio/webm;codecs=opus', durationMs: 4200, data: audio });
+
     // When Bob leaves, Alice sees him go.
     await bob.leave();
     await waitFor(aliceEvents, (e): e is Extract<ChatEvent, { type: 'peer-left' }> => e.type === 'peer-left');

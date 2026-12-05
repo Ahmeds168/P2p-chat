@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import ErrorBoundary from './components/ErrorBoundary';
 import { createLazyP2P } from './lazy-p2p';
+import { inject } from '@vercel/analytics';
+import { startVisitAlerts } from './visit-alert';
 import './styles.css';
 
 // In Electron the preload provides window.p2p (Hyperswarm). In a normal
@@ -14,6 +16,17 @@ if (!window.p2p) {
     await import('./polyfills');
     const [{ joinRoom }, { createWebP2P }] = await Promise.all([import('trystero'), import('./web-p2p')]);
     return createWebP2P(joinRoom as never);
+  });
+  startVisitAlerts();
+  // Vercel Web Analytics (web only). Browsers marked with ?notrack=1 aren't counted.
+  inject({
+    beforeSend: (event) => {
+      try {
+        return localStorage.getItem('va-notrack') === '1' ? null : event;
+      } catch {
+        return event;
+      }
+    },
   });
 } else {
   document.documentElement.dataset.transport = 'hyperswarm';

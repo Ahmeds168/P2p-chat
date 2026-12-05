@@ -11,8 +11,18 @@
 import { randomUUID } from 'crypto';
 import Hyperswarm, { NoiseSecretStream, SwarmOptions } from 'hyperswarm';
 import hcrypto from 'hypercore-crypto';
-import { ChatEvent, ChatMessage, NodeStatus, Peer } from '../shared/types';
-import { encode, LineDecoder, MAX_NICK_LENGTH, MAX_TEXT_LENGTH } from '../shared/protocol';
+import { ChatEvent, ChatMessage, NodeStatus, Peer, VoiceClip } from '../shared/types';
+import {
+  encode,
+  isAudioMime,
+  LineDecoder,
+  MAX_NICK_LENGTH,
+  MAX_TEXT_LENGTH,
+  MAX_VOICE_B64,
+  MAX_VOICE_MS,
+  VoiceAssembler,
+  voiceFrames,
+} from '../shared/protocol';
 
 export function topicForRoom(room: string): Buffer {
   return hcrypto.data(Buffer.from('p2p-chat/v1:' + room.trim().toLowerCase()));
@@ -96,10 +106,28 @@ export class ChatNode {
     return message;
   }
 
+  /** Sends a voice note to every connected peer and returns our own copy. */
+  sendVoice(clip: VoiceClip): ChatMessage {
+    if (!this.swarm) throw new Error('Not in a room');
+    const { mime, durationMs, data } = checkClip(clip);
+    const message: ChatMessage = {
+      id: randomUUID(),
+      from: 'me',
+      nick: this.nick,
+      text: '',
+      ts: Date.now(),
+      voice: { mime, durationMs, data },
+    };
+    const frames = voiceFrames({ id: message.id, nick: this.nick, ts: message.ts, mime, durationMs }, data);
+    for (const { socket } of this.connections.values()) for (const f of frames) socket.write(f);
+    return message;
+  }
+
   private handleConnection(socket: NoiseSecretStream): void {
     const id = shortId(socket.remotePublicKey);
     const conn: Connection = { socket, peer: { id, nick: `peer-${id}` } };
     const decoder = new LineDecoder();
+    const voices = new VoiceAssembler();
 
     this.connections.get(id)?.socket.destroy(); // replace a stale duplicate
     this.connections.set(id, conn);
@@ -120,13 +148,29 @@ export class ChatNode {
         if (msg.type === 'hello') {
           conn.peer = { id, nick: msg.nick };
           this.emit({ type: 'peer-updated', peer: { ...conn.peer } });
-        } else {
+        } else if (msg.type === 'chat') {
           conn.peer.nick = msg.nick;
           this.emit({
             type: 'message',
             message: { id: msg.id, from: id, nick: msg.nick, text: msg.text, ts: msg.ts },
           });
+        } else if (msg.type === 'voice' || msg.type === 'voice-part') {
+          const v = voices.push(msg);
+          if (!v) continue;
+          conn.peer.nick = v.nick;
+          this.emit({
+            type: 'message',
+            message: {
+              id: v.id,
+              from: id,
+              nick: v.nick,
+              text: '',
+              ts: v.ts,
+              voice: { mime: v.mime, durationMs: v.durationMs, data: v.data },
+            },
+          });
         }
+        // Other types (calls, whole voice notes) belong to the web app: ignore.
       }
     });
 
@@ -147,4 +191,18 @@ export class ChatNode {
   get currentStatus(): NodeStatus {
     return this.status;
   }
+}
+
+/** Validates a recording handed to us by the UI. */
+export function checkClip(clip: unknown): VoiceClip {
+  const c = clip as Partial<VoiceClip> | null;
+  if (!c || typeof c !== 'object') throw new Error('Invalid voice note');
+  if (!isAudioMime(c.mime)) throw new Error('Unsupported audio format');
+  if (typeof c.durationMs !== 'number' || !(c.durationMs > 0) || c.durationMs > MAX_VOICE_MS + 1000) {
+    throw new Error('Voice notes can be up to 2 minutes');
+  }
+  if (typeof c.data !== 'string' || !c.data || c.data.length > MAX_VOICE_B64) {
+    throw new Error('Voice note is too large');
+  }
+  return { mime: c.mime, durationMs: Math.round(c.durationMs), data: c.data };
 }
