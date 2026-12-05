@@ -6,6 +6,9 @@ on:
     paths: ['android-app/**', '.github/workflows/android-apk.yml']
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -30,3 +33,16 @@ jobs:
         with:
           name: P2P-Chat-apk
           path: android-app/P2P-Chat.apk
+      # Permanent download link (no GitHub sign-in needed), updated on every build:
+      # https://github.com/Ahmeds168/P2p-chat/releases/latest/download/P2P-Chat.apk
+      - name: Publish to the "Android app" release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: P2P Chat for Android
+          make_latest: true
+          overwrite_files: true
+          body: |
+            Install P2P Chat on any Android phone: download **P2P-Chat.apk** below, open it, and allow "Install unknown apps" if asked.
+            This is the Android version of the web app at https://ahmed-p2p-chat.vercel.app, updated automatically on every build.
+          files: android-app/P2P-Chat.apk
