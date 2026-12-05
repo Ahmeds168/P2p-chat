@@ -111,3 +111,40 @@ input:focus, textarea:focus { border-color: var(--accent); }
   .bubble { max-width: 85%; }
   .composer { padding: 12px 16px 16px; }
 }
+
+/* ---- voice notes ---- */
+.voice { display: flex; align-items: center; gap: 10px; min-width: 210px; flex-wrap: wrap; }
+.voice-play {
+  width: 34px; height: 34px; padding: 0; border-radius: 50%; flex: none;
+  background: rgba(255, 255, 255, 0.14); font-size: 0.8rem; line-height: 1;
+}
+.voice-play:hover:not(:disabled) { background: rgba(255, 255, 255, 0.24); }
+.voice-track { flex: 1; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.18); overflow: hidden; min-width: 100px; }
+.voice-track span { display: block; height: 100%; background: currentColor; transition: width 0.2s linear; }
+.voice-time { font-size: 0.75rem; font-variant-numeric: tabular-nums; opacity: 0.8; }
+.voice-fail { flex-basis: 100%; font-size: 0.72rem; color: var(--warn); }
+.voice audio { display: none; }
+
+.composer .mic { padding: 10px 14px; font-size: 1.1rem; line-height: 1; }
+.recording { flex: 1; display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 4px; font-variant-numeric: tabular-nums; }
+.rec-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--danger); animation: rec-pulse 1s ease-in-out infinite; }
+@keyframes rec-pulse { 50% { opacity: 0.25; } }
+
+/* ---- voice calls ---- */
+.callbar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 10px 24px; border-bottom: 1px solid var(--border); background: var(--panel-2);
+}
+.callbar.incoming { background: #1d2b22; border-bottom-color: #2c4a37; }
+.callbar.active { background: #18243a; }
+.call-icon { font-size: 1.1rem; }
+.call-text { flex: 1; min-width: 140px; font-size: 0.92rem; }
+.callbar button { padding: 8px 14px; font-size: 0.85rem; }
+.call-answer { background: var(--ok); color: #08150e; }
+.call-answer:hover:not(:disabled) { background: #33b87d; }
+.call-hangup { background: var(--danger); }
+.call-hangup:hover:not(:disabled) { background: #e85555; }
+.incoming .call-icon { animation: ring-shake 1s ease-in-out infinite; }
+@keyframes ring-shake { 0%, 60%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(-14deg); } 20%, 40% { transform: rotate(14deg); } }
+@media (max-width: 700px) { .callbar { padding: 10px 16px; } }
+@media (prefers-reduced-motion: reduce) { .rec-dot, .incoming .call-icon { animation: none; } }

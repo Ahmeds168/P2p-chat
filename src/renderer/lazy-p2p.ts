@@ -36,6 +36,14 @@ export function createLazyP2P(load: () => Promise<P2PApi>): P2PApi {
       if (loaded) await (await get()).leave();
     },
     send: async (text) => (await get()).send(text),
+    sendVoice: async (clip) => (await get()).sendVoice(clip),
+    call: {
+      start: async () => (await get()).call?.start(),
+      accept: async () => (await get()).call?.accept(),
+      decline: () => void get().then((a) => a.call?.decline()),
+      hangUp: () => void get().then((a) => a.call?.hangUp()),
+      setMuted: (m) => void get().then((a) => a.call?.setMuted(m)),
+    },
     onEvent(handler) {
       handlers.add(handler);
       return () => handlers.delete(handler);

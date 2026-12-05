@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { encode, LineDecoder, MAX_FRAME_BYTES, MAX_TEXT_LENGTH, parseWireMessage } from './protocol';
+import {
+  encode,
+  LineDecoder,
+  MAX_FRAME_BYTES,
+  MAX_TEXT_LENGTH,
+  MAX_VOICE_B64,
+  parseWireMessage,
+  VoiceAssembler,
+  VoiceHeader,
+  VoicePart,
+  voiceFrames,
+} from './protocol';
 
 describe('LineDecoder', () => {
   it('reassembles a message split across chunks', () => {
@@ -42,5 +53,46 @@ describe('parseWireMessage', () => {
     expect(parseWireMessage({ ...valid, ts: 'now' })).toBeNull();
     expect(parseWireMessage({ type: 'admin', nick: 'x' })).toBeNull();
     expect(parseWireMessage(null)).toBeNull();
+  });
+});
+
+describe('voice notes', () => {
+  const header = { id: 'v1', nick: 'Ahmed', ts: 1, mime: 'audio/webm;codecs=opus', durationMs: 3000 };
+  const audio = Buffer.alloc(40_000, 3).toString('base64');
+
+  it('splits a recording into lines that each fit in a frame, and puts it back together', () => {
+    const frames = voiceFrames(header, audio);
+    expect(frames.length).toBeGreaterThan(2);
+    for (const f of frames) expect(f.length).toBeLessThan(MAX_FRAME_BYTES);
+
+    const d = new LineDecoder();
+    const asm = new VoiceAssembler();
+    const done = d
+      .push(frames.join(''))
+      .map((m) => asm.push(m as VoiceHeader | VoicePart))
+      .filter(Boolean);
+    expect(done).toEqual([{ ...header, data: audio }]);
+  });
+
+  it('works when the parts arrive before the header', () => {
+    const msgs = new LineDecoder().push(voiceFrames(header, audio).join('')) as (VoiceHeader | VoicePart)[];
+    const asm = new VoiceAssembler();
+    const [h, ...parts] = msgs;
+    for (const p of parts) expect(asm.push(p)).toBeNull();
+    expect(asm.push(h)).toEqual({ ...header, data: audio });
+  });
+
+  it('rejects bad formats, sizes and durations', () => {
+    expect(parseWireMessage({ type: 'voice-note', ...header, mime: 'text/html', data: 'AAAA' })).toBeNull();
+    expect(parseWireMessage({ type: 'voice-note', ...header, data: 'not base64!' })).toBeNull();
+    expect(parseWireMessage({ type: 'voice-note', ...header, data: 'A'.repeat(MAX_VOICE_B64 + 4) })).toBeNull();
+    expect(parseWireMessage({ type: 'voice-note', ...header, durationMs: 10 * 60_000, data: 'AAAA' })).toBeNull();
+    expect(parseWireMessage({ type: 'voice', ...header, parts: 100_000 })).toBeNull();
+    expect(parseWireMessage({ type: 'voice-note', ...header, data: 'AAAA' })).toMatchObject({ type: 'voice-note' });
+  });
+
+  it('accepts only known call signals', () => {
+    expect(parseWireMessage({ type: 'call', kind: 'ring' })).toEqual({ type: 'call', kind: 'ring' });
+    expect(parseWireMessage({ type: 'call', kind: 'explode' })).toBeNull();
   });
 });

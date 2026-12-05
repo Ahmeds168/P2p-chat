@@ -5,7 +5,7 @@
 import { app, BrowserWindow, ipcMain, shell } from 'electron';
 import path from 'path';
 import { ChatEvent } from '../shared/types';
-import { ChatNode } from './chat-node';
+import { ChatNode, checkClip } from './chat-node';
 
 let win: BrowserWindow | null = null;
 const node = new ChatNode((event: ChatEvent) => {
@@ -35,6 +35,12 @@ function createWindow(): void {
   });
   win.webContents.on('will-navigate', (e) => e.preventDefault());
 
+  // Microphone for voice notes: allow audio only, nothing else.
+  win.webContents.session.setPermissionRequestHandler((_wc, permission, callback, details) => {
+    const media = details as { mediaTypes?: string[] };
+    callback(permission === 'media' && (media.mediaTypes ?? []).every((t) => t === 'audio'));
+  });
+
   const devUrl = process.env.VITE_DEV_SERVER_URL;
   if (devUrl) {
     win.loadURL(devUrl);
@@ -53,6 +59,7 @@ ipcMain.handle('p2p:send', (_e, text: unknown) => {
   if (typeof text !== 'string') throw new Error('Invalid message');
   return node.send(text);
 });
+ipcMain.handle('p2p:sendVoice', (_e, clip: unknown) => node.sendVoice(checkClip(clip)));
 
 app.whenReady().then(() => {
   createWindow();

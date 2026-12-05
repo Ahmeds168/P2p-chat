@@ -8,6 +8,7 @@ function fakeApi(): P2PApi & { fire(e: ChatEvent): void } {
     join: async (room) => ({ topic: room }),
     leave: async () => {},
     send: async (text) => ({ id: '1', from: 'me', nick: 'A', text, ts: 1 }),
+    sendVoice: async (voice) => ({ id: '2', from: 'me', nick: 'A', text: '', ts: 1, voice }),
     onEvent: (h) => (hs.add(h), () => hs.delete(h)),
     fire: (e) => hs.forEach((h) => h(e)),
   };
