@@ -12,6 +12,26 @@ const MIN_MS = 600;
 export const canRecord = () =>
   typeof window !== 'undefined' && typeof MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
 
+/** True inside the Android app (Capacitor injects this into the page). */
+export const inAndroidApp = () =>
+  typeof window !== 'undefined' &&
+  !!(window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.();
+
+/** A plain explanation of why the microphone could not start, with the browser's own error name. */
+export function micErrorMessage(err: unknown): string {
+  const name = (err as { name?: string } | null)?.name || 'Error';
+  if (name === 'NotAllowedError' || name === 'SecurityError' || name === 'PermissionDeniedError') {
+    return inAndroidApp()
+      ? 'Microphone is off for P2P Chat. Open phone Settings → Apps → P2P Chat → Permissions → Microphone → Allow, then reopen the app.'
+      : 'Microphone is blocked. Tap the lock icon next to the web address → Permissions → Microphone → Allow, then reload.';
+  }
+  if (name === 'NotFoundError' || name === 'DevicesNotFoundError') return 'No microphone was found on this device.';
+  if (name === 'NotReadableError' || name === 'TrackStartError' || name === 'AbortError') {
+    return 'The microphone is busy in another app (a call or recorder). Close it and try again.';
+  }
+  return `Could not start the microphone (${name}).`;
+}
+
 function pickFormat(): string | undefined {
   return FORMATS.find((f) => MediaRecorder.isTypeSupported?.(f));
 }
@@ -47,12 +67,19 @@ export function useRecorder(onClip: (clip: VoiceClip) => void, onError: (msg: st
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-    } catch {
-      onError('Microphone is blocked. Allow it in your browser settings to record a voice note.');
+    } catch (err) {
+      onError(micErrorMessage(err));
       return;
     }
     const mimeType = pickFormat();
-    const r = new MediaRecorder(stream, { ...(mimeType ? { mimeType } : {}), audioBitsPerSecond: 32_000 });
+    let r: MediaRecorder;
+    try {
+      r = new MediaRecorder(stream, { ...(mimeType ? { mimeType } : {}), audioBitsPerSecond: 32_000 });
+    } catch (err) {
+      stream.getTracks().forEach((t) => t.stop());
+      onError(`This device can't record voice notes (${(err as { name?: string })?.name || 'Error'}).`);
+      return;
+    }
     const chunks: Blob[] = [];
     r.ondataavailable = (e) => e.data.size && chunks.push(e.data);
     r.onstop = async () => {

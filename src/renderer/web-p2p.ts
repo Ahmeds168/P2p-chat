@@ -121,7 +121,7 @@ export function createWebP2P(joinRoom: JoinRoomFn, getMic: GetMic = defaultGetMi
       mic = await getMic();
       return mic;
     } catch (err) {
-      emit({ type: 'call-ended', reason: 'mic-blocked' });
+      emit({ type: 'call-ended', reason: 'mic-blocked', error: (err as { name?: string } | null)?.name || 'Error' });
       throw err;
     }
   }

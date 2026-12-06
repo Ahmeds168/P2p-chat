@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import ChatScreen from './components/ChatScreen';
 import JoinScreen from './components/JoinScreen';
+import UpdateBanner from './components/UpdateBanner';
 import { useChat } from './store';
 
 export default function App() {
@@ -12,5 +13,10 @@ export default function App() {
   useEffect(() => window.p2p.onEvent(applyEvent), [applyEvent]);
 
   const inRoom = room !== '' && (status === 'joined' || status === 'joining');
-  return inRoom ? <ChatScreen /> : <JoinScreen />;
+  return (
+    <>
+      <UpdateBanner />
+      {inRoom ? <ChatScreen /> : <JoinScreen />}
+    </>
+  );
 }
