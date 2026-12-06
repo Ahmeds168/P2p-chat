@@ -4,8 +4,13 @@
   "webDir": "www",
   "server": {
     "url": "https://ahmed-p2p-chat.vercel.app",
-    "allowNavigation": ["ahmed-p2p-chat.vercel.app"],
+    "allowNavigation": [
+      "ahmed-p2p-chat.vercel.app"
+    ],
     "androidScheme": "https"
   },
-  "android": { "backgroundColor": "#0f1117" }
+  "android": {
+    "backgroundColor": "#0f1117",
+    "appendUserAgent": "P2PChat/1.2"
+  }
 }

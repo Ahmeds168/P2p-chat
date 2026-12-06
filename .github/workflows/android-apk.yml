@@ -26,9 +26,32 @@ jobs:
           java-version: 21
       - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - run: npm ci
+      # One version number, from build.gradle: also put in the user agent
+      # ("P2PChat/1.2") so the web app can tell when an update is available.
+      - name: Read the app version
+        id: ver
+        run: |
+          VER=$(grep -oP 'versionName "\K[^"]+' android/app/build.gradle)
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          node -e "const f='capacitor.config.json',c=require('./'+f);c.android={...c.android,appendUserAgent:'P2PChat/$VER'};require('fs').writeFileSync(f,JSON.stringify(c,null,2)+'\n')"
       - run: npx cap sync android
-      - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug --no-daemon
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk P2P-Chat.apk
+      # Every release must be signed with the same key, or phones refuse the update.
+      - name: Build the signed APK
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PW: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "::error::Signing secrets are missing (ANDROID_KEYSTORE_BASE64 etc.)"; exit 1; fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          chmod +x android/gradlew && cd android && ./gradlew assembleRelease --no-daemon \
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/release.jks" \
+            -Pandroid.injected.signing.store.password="$STORE_PW" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PW"
+          rm -f "$RUNNER_TEMP/release.jks"
+      - run: cp android/app/build/outputs/apk/release/app-release.apk P2P-Chat.apk
       - uses: actions/upload-artifact@v4
         with:
           name: P2P-Chat-apk
@@ -39,7 +62,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-latest
-          name: P2P Chat for Android
+          name: P2P Chat for Android ${{ steps.ver.outputs.version }}
           make_latest: true
           overwrite_files: true
           body: |
