@@ -2,6 +2,7 @@
 // applied through `applyEvent`, which is pure-ish and unit tested.
 
 import { create } from 'zustand';
+import { micErrorMessage } from './components/useRecorder';
 import type { CallState, ChatEvent, ChatMessage, NodeStatus, Peer } from '../shared/types';
 
 export type SystemNote = { id: string; kind: 'system'; text: string; ts: number };
@@ -107,7 +108,7 @@ export const useChat = create<ChatState>((set, get) => ({
               : event.reason === 'no-answer'
                 ? 'No answer'
                 : event.reason === 'mic-blocked'
-                  ? 'Microphone is blocked. Allow it in your browser settings to talk.'
+                  ? micErrorMessage({ name: event.error })
                   : 'Call ended';
           return {
             incomingCall: missed ? null : s.incomingCall,

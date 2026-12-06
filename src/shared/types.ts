@@ -41,7 +41,7 @@ export type ChatEvent =
   // Voice calls (web app only).
   | { type: 'call-incoming'; peer: Peer }
   | { type: 'call-state'; state: CallState; participants: string[]; muted: boolean }
-  | { type: 'call-ended'; reason: 'hung-up' | 'declined' | 'no-answer' | 'mic-blocked'; peer?: Peer }
+  | { type: 'call-ended'; reason: 'hung-up' | 'declined' | 'no-answer' | 'mic-blocked'; peer?: Peer; error?: string }
   /** A peer's live audio (a MediaStream), or null when it stops. */
   | { type: 'call-stream'; peerId: string; stream: unknown };
 
