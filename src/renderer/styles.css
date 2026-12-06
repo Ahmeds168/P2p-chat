@@ -148,3 +148,15 @@ input:focus, textarea:focus { border-color: var(--accent); }
 @keyframes ring-shake { 0%, 60%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(-14deg); } 20%, 40% { transform: rotate(14deg); } }
 @media (max-width: 700px) { .callbar { padding: 10px 16px; } }
 @media (prefers-reduced-motion: reduce) { .rec-dot, .incoming .call-icon { animation: none; } }
+
+/* ---- Android app: new version available ---- */
+.update-banner {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 10px 16px; background: #1b2a44; border-bottom: 1px solid #2d4370; font-size: 0.9rem;
+}
+.update-text { flex: 1; min-width: 180px; }
+.update-hint { display: block; margin-top: 2px; font-size: 0.8rem; color: var(--muted); }
+.update-banner button { padding: 8px 14px; font-size: 0.85rem; }
+/* The banner sits above the screen; the screen takes the rest of the height. */
+#root { display: flex; flex-direction: column; }
+#root > .join, #root > .chat { flex: 1; min-height: 0; height: auto; }

@@ -8,7 +8,7 @@ import { defineConfig, Plugin } from 'vite';
 // blob: lets voice notes play from memory.
 const csp = (web: boolean) =>
   "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; " +
-  `connect-src 'self'${web ? ' wss:' : ''}`;
+  `connect-src 'self'${web ? ' wss: https://api.github.com' : ''}`;
 
 const cspPlugin = (web: boolean): Plugin => ({
   name: 'inject-csp',
