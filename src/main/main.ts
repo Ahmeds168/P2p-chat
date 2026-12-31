@@ -1,16 +1,22 @@
 // Electron main process: owns the window and the Hyperswarm node.
 // The renderer never touches Node or the network directly; it talks to this
 // process through the small IPC API defined in preload.ts.
+//
+// On the desktop the Hyperswarm node (ChatNode) runs right here. In Orivon,
+// where this file runs in a browser tab, it runs in a Bare worker instead
+// (see sidecar-node.ts); both have the same methods.
 
 import { app, BrowserWindow, ipcMain, shell } from 'electron';
 import path from 'path';
 import { ChatEvent } from '../shared/types';
 import { ChatNode, checkClip } from './chat-node';
+import { ChatBackend, startSidecarNode } from './sidecar-node';
 
 let win: BrowserWindow | null = null;
-const node = new ChatNode((event: ChatEvent) => {
+const emit = (event: ChatEvent) => {
   if (win && !win.isDestroyed()) win.webContents.send('p2p:event', event);
-});
+};
+const node: ChatBackend = startSidecarNode(emit) ?? new ChatNode(emit);
 
 function createWindow(): void {
   win = new BrowserWindow({

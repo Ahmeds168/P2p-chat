@@ -61,6 +61,7 @@ src/
   renderer/    React UI, Zustand store, WebRTC transport (web-p2p.ts) + tests
   shared/      Types and wire-protocol validation shared by desktop and web
   types/       Type declarations for Hyperswarm packages
+  worker/      Bare worker that runs ChatNode in the Orivon version
 ```
 
 ## Run it
@@ -87,6 +88,30 @@ npm run build:web  # static site in dist/web (this is what Vercel deploys)
 npm test           # protocol, store and two-peer integration tests
 npm run typecheck
 ```
+
+## Orivon version (open it from one address)
+
+The desktop app also runs in [Orivon](https://docs.orivonstack.com), a browser that runs Electron apps from a single `ipns://` address, with no install:
+
+**ipns://k51qzi5uqu5dkeludteaw8cypgk5wtto5exf13qth8erpyaonx14nhjs0dwq2y**
+
+How it works:
+
+- `orivon-sdk` runs the Electron main process, the preload and the React UI in the browser tab.
+- A tab can't load native add-ons, and Hyperswarm needs `udx-native` for its UDP sockets. So in Orivon the chat runs in a **Bare worker** (`src/worker/chat-worker.ts`), which `orivon-bare-wasm` runs as WebAssembly in the page.
+- The main process starts that worker with `bare-sidecar` (`src/main/sidecar-node.ts`) and talks to it over newline-delimited JSON. On the desktop there is no sidecar, so it keeps using `ChatNode` in-process.
+- `ChatNode` uses no Node built-ins, so the same chat code runs in Node and in Bare. Orivon users and desktop users share rooms.
+
+Build and publish:
+
+```bash
+npx orivon-sdk start          # local preview
+npx orivon-sdk build          # writes dist-orivon/
+npx orivon-sdk check
+npx orivon-sdk release ipns   # signs an IPNS record, writes orivon-release/<name>-<date>.orivon-console.zip
+```
+
+Upload the zip at https://launch.orivon.eth.limo. `release ipns` signs with the key in `~/.orivon/ipns`: keep that key private and backed up, never commit it, since it is the only way to update the address.
 
 ## Notes
 

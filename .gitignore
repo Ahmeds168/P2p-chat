@@ -5,3 +5,11 @@ release/
 .DS_Store
 .env
 .env.*
+orivon-release/
+
+# Orivon build output (the visitor-page pictures in .orivon/ are kept)
+dist-orivon/
+.orivon/cache/
+.orivon/raw/
+.orivon/plugins/
+.orivon/build.json

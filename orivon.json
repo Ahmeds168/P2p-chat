@@ -1,0 +1,28 @@
+{
+  "electron": {
+    "main": "dist/main/main.js",
+    "preload": "dist/preload/preload.js",
+    "page": "dist/renderer/index.html",
+    "build": "npm run build"
+  },
+  "gate": {
+    "title": "P2P Chat",
+    "description": "Serverless, end-to-end encrypted peer-to-peer chat over Hyperswarm. No accounts, no server, nothing stored.",
+    "icon": ".orivon/visitor-page/icon.svg",
+    "background": ".orivon/visitor-page/background.svg",
+    "address": "ipns://k51qzi5uqu5dkeludteaw8cypgk5wtto5exf13qth8erpyaonx14nhjs0dwq2y"
+  },
+  "plugins": {
+    "orivon-bare-wasm": {
+      "entries": [
+        "dist/worker/chat-worker.js"
+      ]
+    }
+  },
+  "capabilities": {
+    "fs": {
+      "quotaBytes": 67108864
+    }
+  },
+  "ipns": "k51qzi5uqu5dkeludteaw8cypgk5wtto5exf13qth8erpyaonx14nhjs0dwq2y"
+}

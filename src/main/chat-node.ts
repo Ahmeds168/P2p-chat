@@ -7,8 +7,12 @@
 //     hole-punches direct, Noise-encrypted connections to the other peers.
 //  3. Each connection exchanges a `hello` (nickname), then `chat` messages
 //     as newline-delimited JSON. There is no server and nothing is stored.
+//
+// It uses no Node built-in (no `crypto`, no global `Buffer`), so the same
+// code also runs under Bare: in the Orivon web version it runs inside a Bare
+// worker (src/worker/chat-worker.ts) compiled to WebAssembly.
 
-import { randomUUID } from 'crypto';
+import b4a from 'b4a';
 import Hyperswarm, { NoiseSecretStream, SwarmOptions } from 'hyperswarm';
 import hcrypto from 'hypercore-crypto';
 import { ChatEvent, ChatMessage, NodeStatus, Peer, VoiceClip } from '../shared/types';
@@ -25,11 +29,16 @@ import {
 } from '../shared/protocol';
 
 export function topicForRoom(room: string): Buffer {
-  return hcrypto.data(Buffer.from('p2p-chat/v1:' + room.trim().toLowerCase()));
+  return hcrypto.data(b4a.from('p2p-chat/v1:' + room.trim().toLowerCase()) as Buffer);
 }
 
 export function shortId(publicKey: Buffer): string {
-  return publicKey.toString('hex').slice(0, 8);
+  return b4a.toString(publicKey, 'hex').slice(0, 8);
+}
+
+/** A random message id (hex); works in Node and in Bare. */
+function newId(): string {
+  return b4a.toString(hcrypto.randomBytes(16), 'hex');
 }
 
 interface Connection {
@@ -75,7 +84,7 @@ export class ChatNode {
       const discovery = this.swarm.join(this.topic, { server: true, client: true });
       await discovery.flushed(); // announced on the DHT
       this.setStatus('joined');
-      return { topic: this.topic.toString('hex') };
+      return { topic: b4a.toString(this.topic, 'hex') };
     } catch (err) {
       this.setStatus('error', err instanceof Error ? err.message : String(err));
       throw err;
@@ -100,7 +109,7 @@ export class ChatNode {
     if (clean.length > MAX_TEXT_LENGTH) throw new Error(`Message is over ${MAX_TEXT_LENGTH} characters`);
     if (!this.swarm) throw new Error('Not in a room');
 
-    const message: ChatMessage = { id: randomUUID(), from: 'me', nick: this.nick, text: clean, ts: Date.now() };
+    const message: ChatMessage = { id: newId(), from: 'me', nick: this.nick, text: clean, ts: Date.now() };
     const frame = encode({ type: 'chat', id: message.id, nick: message.nick, text: message.text, ts: message.ts });
     for (const { socket } of this.connections.values()) socket.write(frame);
     return message;
@@ -111,7 +120,7 @@ export class ChatNode {
     if (!this.swarm) throw new Error('Not in a room');
     const { mime, durationMs, data } = checkClip(clip);
     const message: ChatMessage = {
-      id: randomUUID(),
+      id: newId(),
       from: 'me',
       nick: this.nick,
       text: '',

@@ -35,6 +35,8 @@
     "cross-env": "^10.1.0",
     "electron": "^37.10.3",
     "hyperdht": "^6.37.0",
+    "orivon-bare-wasm": "^0.2.1",
+    "orivon-sdk": "^0.10.0",
     "typescript": "^5.9.3",
     "vite": "^8.4.1",
     "vitest": "^5.1.2",

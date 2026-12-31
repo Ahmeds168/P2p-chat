@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#38a3ff"/>
+      <stop offset=".55" stop-color="#6a5cf6"/>
+      <stop offset="1" stop-color="#b14cf2"/>
+    </linearGradient>
+    <radialGradient id="shine" cx=".25" cy=".15" r=".9">
+      <stop offset="0" stop-color="#fff" stop-opacity=".38"/>
+      <stop offset=".6" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="arrow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4a5064"/>
+      <stop offset=".5" stop-color="#14161f"/>
+      <stop offset="1" stop-color="#05060a"/>
+    </linearGradient>
+    <clipPath id="globe"><circle cx="116" cy="116" r="66"/></clipPath>
+  </defs>
+  <rect width="256" height="256" rx="60" fill="url(#tile)"/>
+  <rect width="256" height="256" rx="60" fill="url(#shine)"/>
+  <circle cx="116" cy="116" r="66" fill="#fff" fill-opacity=".14"/>
+  <g fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round">
+    <circle cx="116" cy="116" r="66"/>
+    <g clip-path="url(#globe)">
+      <ellipse cx="116" cy="116" rx="28" ry="66"/>
+      <path d="M44 92h144M44 140h144"/>
+    </g>
+  </g>
+  <path d="M150 150 L214 177 L185 188 L174 217 Z" fill="url(#arrow)" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M160 160 L196 176" stroke="#fff" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/>
+</svg>
