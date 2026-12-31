@@ -93,7 +93,9 @@ npm run typecheck
 
 The desktop app also runs in [Orivon](https://docs.orivonstack.com), a browser that runs Electron apps from a single `ipns://` address, with no install:
 
-**ipns://k51qzi5uqu5dkeludteaw8cypgk5wtto5exf13qth8erpyaonx14nhjs0dwq2y**
+**p2p-chat.og**, also reachable as `ipns://k51qzi5uqu5dkeludteaw8cypgk5wtto5exf13qth8erpyaonx14nhjs0dwq2y`
+
+Open either address in Orivon.
 
 How it works:
 
